@@ -152,7 +152,7 @@ class Revoice extends EventEmitter {
    * @param {string} channelId
    * @param {boolean|number} [leaveIfEmpty=false]
    * @param {Object} [joinOptions={}]
-   * @param {string} [joinOptions.node="worldwide"]
+   * @param {string} [joinOptions.node] Defaults to one of the nodes fetched on initialisation of this Revoice instance. If multiple are available, join() attempts to find the least-latency node. If no nodes are discovered during startup, this falls back to `worldwide`
    * @param {string} [joinOptions.token] Pre-fetched call token (optional)
    * @param {string} [joinOptions.url] Pre-fetched call WebSocket URL (optional)
    * @returns {Promise<VoiceConnection>}

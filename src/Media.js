@@ -360,6 +360,15 @@ class MediaPlayer extends Media {
   }
 
   /**
+   * Elapsed playback time in milliseconds for the current track.
+   * Synchronously read from the SharedArrayBuffer
+   */
+  get mseconds() {
+    const samples = Atomics.load(this.sharedState, STATE_IDX.PLAYED_SAMPLES);
+    return (samples * 1000) / (this.SAMPLE_RATE * 1000);
+  }
+
+  /**
    * Total track duration in seconds (if reported by demuxer).
    * @returns {number}
    */
@@ -480,16 +489,22 @@ class MediaPlayer extends Media {
    *
    * @override
    * @param {import("stream").Readable|string} streamOrUrl
-   * @param {string[]|Object} [inputOptions=[]]
+   * @param {string[]|Object} [inputOptions=[]] @see {module:AudioPipeline.playStream}
+   * @param {number} inputOptions.samples Set this, among the other pipeline options, to indicate resuming media.
    */
   async playStream(streamOrUrl, inputOptions = []) {
     if (!streamOrUrl) throw new Error("You must specify a stream or URL to play!");
+
+    var played_samples = 0;
+    if (!Array.isArray(inputOptions)) {
+      played_samples = ((inputOptions.seekPosition / 1000) * this.SAMPLE_RATE) || 0;
+    }
 
     this.#cleanupBridgedStream();
     this.started = false;
     this.playing = false;
     this._paused = false;
-    Atomics.store(this.sharedState, STATE_IDX.PLAYED_SAMPLES, 0);
+    Atomics.store(this.sharedState, STATE_IDX.PLAYED_SAMPLES, played_samples);
     Atomics.store(this.sharedState, STATE_IDX.PAUSED, 0);
 
     if (!this.useWorker) {

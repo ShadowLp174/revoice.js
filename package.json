@@ -1,6 +1,6 @@
 {
   "name": "revoice.js",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A voice module for Stoat",
   "main": "index.js",
   "typings": "./typings/index.d.ts",

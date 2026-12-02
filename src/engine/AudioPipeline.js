@@ -209,6 +209,9 @@ class AudioPipeline extends EventEmitter {
     this.started = false;
     this.sourceEof = false;
     this.playedOutSamples = 0;
+    if (!Array.isArray(inputOptions)) {
+      this.playedOutSamples = ((inputOptions.seekPosition / 1000) * this.sampleRate) || 0;
+    }
     this.durationSec = 0;
     Atomics.store(this.sharedState, STATE_IDX.DURATION_MS, 0);
     this.#syncSharedState(1); // BUFFERING
@@ -374,11 +377,11 @@ class AudioPipeline extends EventEmitter {
     const isRaw = AudioPipeline.isRawS16le48kStereo(inputOptions);
 
     if (isRaw) {
-      // Zero-FFmpeg Fast Path!
+      // Zero-FFmpeg Fast Path
       this.#attachPrimaryPcmOutput(stream);
       stream.on("error", (err) => {
         this.emit("error", err);
-        this.stop();
+        this.stop(false);
       });
       return;
     }
